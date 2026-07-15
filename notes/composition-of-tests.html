@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composition theory for repeated tests on one sample</title>
+<script>MathJax = {tex: {inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']]}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem;
+         font: 16px/1.55 -apple-system, system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { body { background:#111; color:#e6e6e6; } a{color:#7db3ff;} }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom:1px solid #8884; padding-bottom:.2rem;}
+  h3 { font-size: 1rem; margin-top: 1.3rem; }
+  code { background:#8882; padding:0 .25em; border-radius:3px; }
+  .thesis { padding:.6rem .9rem; border-left:4px solid #3a8; background:#3a82; border-radius:4px; }
+  .warn { padding:.6rem .9rem; border-left:4px solid #d38; background:#d382; border-radius:4px; }
+  table { border-collapse: collapse; width:100%; margin:.5rem 0; font-size:.93rem; }
+  th,td { border:1px solid #8886; padding:.35rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#8882; }
+  blockquote { border-left:3px solid #8886; margin:.6rem 0; padding:.2rem 0 .2rem 1rem; color:inherit; }
+  .prov { font-size:.85rem; color:#8a8a8a; }
+  .wrap { overflow-x:auto; }
+</style>
+</head>
+<body>
+<h1>Composition theory for repeated tests on one sample</h1>
+<p class="prov">Working note (<code>bed-correlated-likelihood</code>). Drafted 2026-07-14, session 2.
+Prompt: is there a "theory of composition of operators" for applying a conditional-independence test
+repeatedly to one dataset, with informativeness diminishing over reuse? Develops the theory core and
+reframes R1. Anchors reuse the gate's asta-verified citations (<code>novelty-gate.html</code>); newly
+named frameworks flagged for research-protocol before citing. Setting/vocabulary in <code>../CONTEXT.md</code>, <code>../PLAN.md</code>.</p>
+
+<h2>The object</h2>
+<p>A CI test is an operator that reads one fixed sample $S$ and emits an outcome. In a PC-style run the
+same operator is applied repeatedly to the <em>same</em> $S$: outcomes $T_1,\dots,T_m$ are all functions
+of $S$. Two things follow — the outcomes are mutually dependent (meta-dependence, Mazaheri–Zhang–Uhler
+2025), and each new test carries less marginal information than the last. The question: what body of
+theory characterizes "compose this operator repeatedly, informativeness decays"?</p>
+
+<p class="thesis"><strong>Thesis.</strong> There is such a theory, but it fragments into three established
+composition frameworks, each capturing one facet. None captures the integrated object (dependence +
+finite ceiling + a planner with a guarantee) — which is exactly the gap the novelty gate found. And the
+literal "operator algebra" picture is the wrong shape: the setting is stateful and history-dependent, so
+the productive formalization is a belief process on the reservoir posterior, with <strong>adaptive
+submodularity as the only compositional law that could survive statefulness</strong> (= R1).</p>
+
+<h2>Three composition frameworks that fit</h2>
+<div class="wrap">
+<table>
+<tr><th>Framework</th><th>What "composition" means</th><th>Fit / limit for us</th></tr>
+<tr>
+  <td><strong>Adaptive data analysis / max-information</strong><br>(Dwork et al. 2015; Rogers–Roth–Smith–Thakkar 2016)</td>
+  <td>An operator reapplied to one fixed dataset; degradation tracked by max-information $I_\infty(S;A(S))$, which composes <em>additively</em> over a query sequence. Canonical rate: $\sim\!\sqrt n$ adaptive queries before validity collapses.</td>
+  <td>The closest <em>literal</em> match — this <em>is</em> "reuse a dataset, informativeness decays," and the theorems are literally called composition theorems. But it bounds/limits extraction (validity-preserving); it does not <em>design</em> queries to maximize identification under the ceiling. This is our ceiling, already formalized → scoop threat, not contribution.</td>
+</tr>
+<tr>
+  <td><strong>Chain rule under a fixed sufficient statistic</strong><br>(classical information theory)</td>
+  <td>$I(\theta;T_{1:m})=\sum_k I(\theta;T_k\mid T_{1:k-1})$, with data-processing ceiling $I(\theta;T_{1:m})\le I(\theta;S)$.</td>
+  <td>The cleanest, most general characterization of "diminishing over reuse": conditional terms shrink because earlier outcomes already pin down $S$. Exact but purely descriptive — no planner, no guarantee.</td>
+</tr>
+<tr>
+  <td><strong>(Adaptive) submodularity</strong><br>(Golovin–Krause)</td>
+  <td>Information as a set function $f(A)$; diminishing returns = submodularity; greedy near-optimality under adaptivity = adaptive submodularity.</td>
+  <td>The compositional law the headline planner <em>needs</em>. Whether it survives depletion is R1.</td>
+</tr>
+</table>
+</div>
+
+<h3>The genuinely algebraic testing calculus, for contrast</h3>
+<p>The one testing framework with a clean composition <em>algebra</em> is <strong>e-values / test martingales</strong>
+(anytime-valid inference): evidence composes as a monoid under multiplication, optional continuation is valid.
+It is worth naming precisely because it shows what our setting <em>lacks</em> — its clean law assumes evidence
+you can keep accumulating, not a fixed reservoir you exhaust. <span class="prov">(Verify authors/venue before citing.)</span></p>
+
+<h2>Sharpening: two mechanisms of "diminishing," don't collapse them</h2>
+<p>CONTEXT.md already draws this line; the operator framing tends to blur it:</p>
+<ul>
+<li><strong>Overlap / submodular</strong> — more tests reveal less marginal info about $\theta$ <em>even with fresh i.i.d. data</em>. Captured by classical VoI submodularity.</li>
+<li><strong>Depletion / ceiling</strong> — specific to the <em>fixed finite</em> sample: the posterior over $S$'s realized value concentrates, exhausting a finite reservoir. Needs the max-information / fixed-sample chain-rule ceiling, not just submodularity.</li>
+</ul>
+<p>The project's novelty rests on depletion, not overlap. Keeping them separate is what keeps the
+differentiator sentence ("...under a finite information ceiling") sharp rather than collapsing into ordinary VoI.</p>
+
+<h2>Why "operator composition" is the wrong shape — and what R1 really asks</h2>
+<p class="warn">"Composition of operators" evokes a history-free algebra (a composite that is itself a
+well-defined operator — like e-value multiplication or a state monad). Our operator has none of that
+structure: the informativeness of the next CI test depends on the <em>entire history of prior outcomes</em>,
+because the carried state is the posterior over the reservoir. The operator is
+<strong>non-idempotent, non-commutative, history-dependent</strong> — its transfer function changes on every
+application. There is no clean history-free composition law.</p>
+
+<p>The right object is therefore not an operator algebra but a <strong>controlled stochastic process on the
+reservoir posterior</strong> — a POMDP whose belief state is the "reservoir summary." That reframes R1 as a
+clean dichotomy:</p>
+<ul>
+<li><strong>R1 positive</strong> — the information set-function is adaptive-submodular over the reservoir
+posterior → greedy earns its near-optimality guarantee → a genuine composition theorem. <em>This is the paper.</em></li>
+<li><strong>R1 negative</strong> — no clean composition law → generic POMDP-hardness → honest move is the
+CONTEXT.md downgrade (discussion section / short note).</li>
+</ul>
+<p>Put sharply: <strong>adaptive submodularity is the only compositional structure that can survive
+statefulness</strong>, because it is a diminishing-returns law that holds pointwise over every history. The
+search for a tidier operator algebra is looking for more structure than the problem has; the belief-process
+formalization (already chosen in PLAN.md decisions 3–4) is the right altitude.</p>
+
+<h2>What a CI-testing composition theorem would have to state</h2>
+<p>Instantiated for bed-d-sep: the sequence of tests in a PC-style run <em>is</em> this operator applied
+repeatedly to the shared sample, and outcomes are dependent (meta-dependence). A composition theorem here
+must give the joint law of CI outcomes on a fixed sample while simultaneously:</p>
+<ol>
+<li>tracking the dependence — via the induced $\Sigma$ (bed-d-sep's route) or the reservoir summary;</li>
+<li>tracking the finite ceiling $I(\theta;S)$;</li>
+<li>certifying the greedy planner under both (the adaptive-submodular guarantee).</li>
+</ol>
+<p>That triple is the integrated object the gate found unclaimed. The three frameworks above each supply one
+leg; the contribution is the joint statement, not any single leg.</p>
+
+<h2>Open threads this raises</h2>
+<ul>
+<li>Is the max-information additive-composition bound <em>tight enough</em> to be the ceiling the planner
+plans against, or only a loose envelope? If loose, the planner's guarantee may need the exact chain-rule
+ceiling, which is sample-specific and harder to certify.</li>
+<li>Does meta-dependence (the induced $\Sigma$ off-diagonal) <em>help</em> or <em>hurt</em> adaptive
+submodularity? Positive dependence between test outcomes could either accelerate depletion (hurts) or make
+earlier outcomes more predictive of later ones (a form of redundancy submodularity already handles).
+Worth a line in the R1 toy probe: measure the greedy gap as a function of off-diagonal $\Sigma$ mass.</li>
+<li>Multiple-testing error-rate composition (FWER/FDR under dependence) is a <em>fourth</em>, orthogonal
+composition theory — it composes error rates, not information. Not load-bearing for the planner, but it is
+the classical framing a stats reviewer will reach for; worth a sentence to pre-empt.</li>
+</ul>
+
+<h2>Citations (research-protocol)</h2>
+<p>Anchors reused from the asta-verified novelty gate: Dwork et al. 2015; Rogers–Roth–Smith–Thakkar 2016;
+Frazier–Powell–Dayanik 2009; Mazaheri–Zhang–Uhler 2025. Frameworks named but not gate-verified —
+Golovin–Krause adaptive submodularity, Blackwell comparison of experiments, e-values / test martingales
+(Ramdas / Grünwald / Shafer / Vovk lineage): treat as background bodies of theory; verify specific papers
+via research-protocol before any formal citation.</p>
+</body>
+</html>

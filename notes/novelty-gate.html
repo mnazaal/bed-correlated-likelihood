@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novelty gate — BED over a shared, depletable information source</title>
+<script>MathJax = {tex: {inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']]}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem;
+         font: 16px/1.55 -apple-system, system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { body { background:#111; color:#e6e6e6; } a{color:#7db3ff;} }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom:1px solid #8884; padding-bottom:.2rem;}
+  code { background:#8882; padding:0 .25em; border-radius:3px; }
+  .verdict { padding:.6rem .9rem; border-left:4px solid #d38; background:#d382; border-radius:4px; }
+  table { border-collapse: collapse; width:100%; margin:.5rem 0; font-size:.93rem; }
+  th,td { border:1px solid #8886; padding:.35rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#8882; }
+  .prov { font-size:.85rem; color:#8a8a8a; }
+  .wrap { overflow-x:auto; }
+</style>
+</head>
+<body>
+<h1>Novelty gate — BED over a shared, depletable information source</h1>
+<p class="prov">Methods paper (<code>bed-correlated-likelihood</code>). Gate run 2026-07-14, asta-verified.
+Four search waves + citation-tree expansion on the two closest anchors. Decisions in <code>../PLAN.md</code>.</p>
+
+<h2>The object under test</h2>
+<p>Generative model $\theta \to D \to \{T_k\}$: a target $\theta$ generates one finite reservoir $D$;
+each query $T_k$ is a noisy functional of the <em>same</em> $D$. Two properties emerge from conditioning on the shared $D$:</p>
+<ul>
+<li><strong>Correlated likelihood:</strong> $\;p(T_{1:K}\mid\theta)=\int \prod_k p(T_k\mid D)\,p(D\mid\theta)\,dD$ does not factorize — $T_j,T_k$ are dependent even given $\theta$.</li>
+<li><strong>Depletion / ceiling:</strong> conditioning on $T_{1:k-1}$ concentrates the posterior over $D$, so $I(\theta;T_k\mid T_{1:k-1})$ falls toward a finite ceiling set by $D$'s information. Standard BED (fresh i.i.d. draws) has no such ceiling.</li>
+</ul>
+<p>Target = <strong>discrete identification</strong> (best element of a finite set). Contribution = <strong>the planner</strong>: an adaptive-submodular / VoI selection rule that anticipates the ceiling, over a Bayesian shared-source posterior (carried as a low-dim reservoir summary; fallback = induced-$\Sigma$ marginalization).</p>
+
+<h2 class="verdict">Verdict: REFINE — integrated object unclaimed, but flanked on every axis</h2>
+<p>The <em>synthesis</em> (correlation <em>and</em> a finite ceiling emergent from one shared-source model, planned against with a guarantee under the ceiling) is unclaimed. But each component is owned, and both intended showcase applications are crowded and moving monthly. The bare nugget is at real scoop risk; the defensible core is the <strong>theory</strong>, demonstrated on bed-d-sep (uncontested), not eval/DP as headlines.</p>
+
+<h2>Encirclement — who owns what</h2>
+<div class="wrap">
+<table>
+<tr><th>Axis / cell</th><th>Owner (verified)</th><th>What they lack vs our object</th></tr>
+<tr><td>Planner: VoI selection under correlation → identification</td><td>Frazier, Powell &amp; Dayanik 2009, <em>Knowledge-Gradient for Correlated Normal Beliefs</em> (INFORMS J. Comp.); Bayesian BAI: TTTS/BayesGap (Shang 2019, Libin 2017), information-directed selection (You–Qin 2022), dual-directed pure exploration (Qin–You 2023)</td><td>No finite shared-reservoir <em>ceiling</em>; correlation is in beliefs, not shared-data noise; myopic (KG). Citation tree 2024–26: 76 recent KG citers, all BO/ranking-&amp;-selection/OCBA — none adds a ceiling.</td></tr>
+<tr><td>Depletion / finite information ceiling</td><td>Rogers, Roth, Smith &amp; Thakkar 2016, <em>Max-Information, DP &amp; Post-selection Testing</em> (FOCS); adaptive data analysis (Dwork et al. 2015; Ligett 2026 "Data Degrades with Use")</td><td>Quantify/limit extraction (validity-preserving); do not <em>design</em> queries to maximize identification info under the ceiling.</td></tr>
+<tr><td>Correlated noisy tests → equivalence class (adaptive-submodular)</td><td>Golovin–Krause–Ray 2010 (EC²); Chen–Hassani–Krause 2016 (ECED)</td><td>Re-runnable persistent-noise tests, no finite reservoir/ceiling, no shared-source generative model, generic (not eval/DP/causal).</td></tr>
+<tr><td>Shared-evaluation overlap → identification sample-complexity</td><td>Antos et al. 2025 (SOMMAB, semi-overlapping multi-bandit); Jourdan–Krause 2021 (combinatorial pure exploration)</td><td>Frequentist sample-complexity; no Bayesian source posterior, no ceiling, no DP.</td></tr>
+<tr><td>Eval flagship — best-model ID under a query budget on a fixed set</td><td>Kossen–Farquhar–Gal–Rainforth 2021 (Active Testing); Zrnic–Candès 2024 (Active Statistical Inference) and its 2025–26 PPI-for-eval tree: <em>Best-Arm-ID with LLM Judges</em> 2026; <em>Winner's-Curse in Adaptive Benchmarking</em> (SIREN) 2026; <em>Cost-Optimal Active AI Model Evaluation</em> 2025</td><td>Estimation/validity (frequentist PPI); no shared-source Bayesian posterior, no planner/VoI, correlation not the modeled object. But actively colonizing this cell, incl. the depletion (winner's-curse) angle.</td></tr>
+<tr><td>DP flagship — adaptive querying of a fixed dataset under a privacy budget</td><td>Chen, Karthik, Chee &amp; Tan 2024 (DP-BAI, ICLR); Shchetkina 2025 (<em>Blind Targeting</em> — Bayesian-optimization adaptive DP aggregate querying of a fixed dataset)</td><td>Fresh-draw arms (DP-BAI) or task-specific targeting (Blind Targeting); no unifying shared-source model or ceiling guarantee. But near-occupied.</td></tr>
+</table>
+</div>
+
+<h2>Three scoop threats to name explicitly</h2>
+<ol>
+<li><strong>Frazier–Powell–Dayanik 2009</strong> (KG, correlated beliefs) — owns the planner-under-correlation-for-identification.</li>
+<li><strong>DP-BAI (Chen et al. 2024)</strong> + <strong>Blind Targeting (Shchetkina 2025)</strong> — own the DP app.</li>
+<li><strong>Active Testing (Kossen et al. 2021, Rainforth's own group)</strong> + the Zrnic–Candès PPI-for-eval tree — own the eval app, including the depletion phenomenon.</li>
+</ol>
+
+<h2>What survives — the differentiator to defend</h2>
+<p>No neighbor unifies <strong>correlation + a finite depletable ceiling as emergent properties of one shared-source model</strong>, planned against with a guarantee under the ceiling. The one sentence the paper must defend:</p>
+<blockquote>"a Bayesian shared-source planner with a provable guarantee under a finite information ceiling"</blockquote>
+<p>— because "best-model ID under budget" (PPI-eval) and "correlated-belief VoI" (Frazier) are individually taken. If the sentence cannot survive a reviewer, fold the generalization into bed-d-sep rather than standing up a separate paper.</p>
+
+<h2>Revisit triggers</h2>
+<ul>
+<li>Promote to active paper 2 when bed-d-sep is submitted AND the R1 toy probe shows greedy stays near-optimal under depletion.</li>
+<li>Downgrade to a discussion section if R1 breaks with no clean surrogate.</li>
+<li>Fold entirely if the integrated object is published first — re-check the Zrnic–Candès PPI-eval tree + DP-BAI / Blind-Targeting citers ~Oct 2026.</li>
+</ul>
+
+<h2>Caveats (research-protocol)</h2>
+<p>Citation-tree evidence, not exhaustive; "unclaimed" = as of July 2026, and the eval frontier moves monthly. Author/venue attributions for the Zrnic–Candès citer titles (Best-Arm-ID with LLM Judges; SIREN; Cost-Optimal Active AI Model Evaluation) are from the citation tree — verify authors before citing. Everything else here verified via asta title/relevance/citation lookups this session.</p>
+</body>
+</html>

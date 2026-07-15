@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epiplexity as a third axis of the shared-reservoir object</title>
+<script>MathJax = {tex: {inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']]}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem;
+         font: 16px/1.55 -apple-system, system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { body { background:#111; color:#e6e6e6; } a{color:#7db3ff;} }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom:1px solid #8884; padding-bottom:.2rem;}
+  h3 { font-size: 1rem; margin-top: 1.3rem; }
+  code { background:#8882; padding:0 .25em; border-radius:3px; }
+  .thesis { padding:.6rem .9rem; border-left:4px solid #3a8; background:#3a82; border-radius:4px; }
+  .warn { padding:.6rem .9rem; border-left:4px solid #d38; background:#d382; border-radius:4px; }
+  table { border-collapse: collapse; width:100%; margin:.5rem 0; font-size:.93rem; }
+  th,td { border:1px solid #8886; padding:.35rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#8882; }
+  blockquote { border-left:3px solid #8886; margin:.6rem 0; padding:.2rem 0 .2rem 1rem; }
+  .prov { font-size:.85rem; color:#8a8a8a; }
+  .wrap { overflow-x:auto; }
+</style>
+</head>
+<body>
+<h1>Epiplexity as a third axis of the shared-reservoir object</h1>
+<p class="prov">Working note (<code>bed-correlated-likelihood</code>). Drafted 2026-07-15, session 2.
+Prompt: use epiplexity (Wilson lab) as a different measure than mutual information? Verdict:
+NOT the planner objective, but a genuine third axis worth naming. Anchor asta-verified this
+session. Companion to <code>composition-of-tests.html</code> (measures &amp; composition) and
+the R1 two-effect separation in <code>../LOG.md</code>/<code>../PLAN.md</code>.</p>
+
+<h2>What epiplexity is (verified)</h2>
+<p>Finzi, Qiu, Jiang, Izmailov, Kolter &amp; Wilson, <em>From Entropy to Epiplexity: Rethinking
+Information for Computationally Bounded Intelligence</em>, arXiv:2601.03220 (2026). Epiplexity
+formalizes the information a <strong>computationally bounded</strong> observer can extract from
+data — the <em>structural, learnable</em> content — while <em>excluding</em> "time-bounded
+entropy" (random-but-incompressible content a bounded agent cannot use). Follow-on work describes
+it as a <strong>time-bounded MDL</strong> quantity. Signature properties (from the abstract):
+observer-relative (depends on compute budget); deterministic transforms <em>can create</em> usable
+information; data <em>ordering matters</em>; and it is pitched as a foundation for
+<strong>data selection</strong>, explicitly contrasted with principles of <em>model selection</em>.</p>
+
+<h2>The three axes of the shared reservoir</h2>
+<p>Our object θ→D→{Tₖ} has, we now see, three distinct effects — not two. Depletion and
+correlation were already separated (R1 stress test); epiplexity names a third, orthogonal one.</p>
+<div class="wrap">
+<table>
+<tr><th>Axis</th><th>Source</th><th>What it bounds/creates</th><th>Kind of limit</th><th>Our current handle</th></tr>
+<tr>
+  <td><strong>1. Depletion</strong></td>
+  <td>Finite sample <em>D</em></td>
+  <td>The information <em>ceiling</em> — how much about the target is extractable at all</td>
+  <td><strong>Statistical</strong> (sample runs out)</td>
+  <td>$I(\text{target};S)\le H(\text{target})$ (data-processing); max-information composition</td>
+</tr>
+<tr>
+  <td><strong>2. Correlation / synergy</strong></td>
+  <td>Shared <em>D</em> → tests conditionally dependent given target</td>
+  <td><em>Planning</em> difficulty — how well greedy approximates the optimum</td>
+  <td><strong>Combinatorial</strong> (non-submodularity)</td>
+  <td>Submodularity-ratio / bounded-synergy target (γ≈0.95 empirically); EC² surrogate</td>
+</tr>
+<tr>
+  <td><strong>3. Compute-boundedness</strong></td>
+  <td>Observer's computational budget</td>
+  <td>Which structure is <em>reachable</em>; deterministic transforms can surface usable info</td>
+  <td><strong>Computational</strong> (epiplexity)</td>
+  <td>Not modeled. Would require treating CI tests as compute-limited estimators</td>
+</tr>
+</table>
+</div>
+<p class="thesis">The three are orthogonal: axis 1 is about how much information the <em>data</em>
+holds, axis 2 about how hard it is to <em>plan</em> the extraction, axis 3 about what a
+<em>bounded observer</em> can compute. Epiplexity is not a substitute for either 1 or 2 — it is a
+new coordinate we have so far assumed away (unbounded-compute planner, exact posteriors).</p>
+
+<h2>Why NOT the planner's objective</h2>
+<ul>
+<li><strong>Category mismatch.</strong> Epiplexity is positioned by its authors as an alternative to
+<em>model selection</em>, scoring learnable structure <em>in the data</em> for data selection. Our
+planner's utility is VoI about a discrete <em>identification target</em> (which MEC) — a
+model-selection problem. Complementary axis, not ours.</li>
+<li><strong>Doesn't fix the greedy trap, and points the wrong way.</strong> The trap is synergy in
+the <em>joint law of outcomes</em> under shared <em>D</em>; re-scoring in MDL-bits does not remove
+it. Worse, epiplexity is deliberately <em>order-dependent and compute-nonmonotone</em> — it rejects
+the additivity/diminishing-returns structure a greedy guarantee needs. Our fix (submodular-by-
+construction, EC²) is the opposite design philosophy.</li>
+<li><strong>Solves problems we don't have.</strong> Epiplexity repairs pathologies of
+<em>differential/Shannon</em> information under <em>unbounded compute</em>. Our objective is discrete
+target-entropy over a finite hypothesis set, where Shannon is exact and bounded by $\log|\text{targets}|$.
+Its cure is orthogonal to our disease.</li>
+</ul>
+
+<h2>The two genuine touchpoints (why it's still worth naming)</h2>
+<ol>
+<li><strong>Framing bridge.</strong> Epiplexity's central image — a bounded observer applying
+<em>deterministic transforms to one fixed dataset</em> to surface structure the raw data does not
+expose — is almost exactly our planner choosing CI-test functionals of a fixed reservoir under a
+budget. A positioning/citation sentence and a "beyond causal discovery" motivation hook, not an
+objective swap.</li>
+<li><strong>The third axis, if we ever want it.</strong> Model the CI tests as
+<em>compute-limited</em> estimators (finite-sample <em>and</em> finite-compute), and epiplexity
+becomes the right currency for a <em>computational</em> ceiling distinct from our statistical one.
+This is a deliberate scope expansion, not a fix for R1.</li>
+</ol>
+
+<h3>When axis 3 would actually bite (trigger conditions)</h3>
+<ul>
+<li>If a reviewer/collaborator pushes "why is the ceiling purely statistical?" — epiplexity supplies
+the compute-bounded answer.</li>
+<li>If the tests themselves are expensive/approximate (kernel CI tests, high-order conditioning),
+so that "reachable structure" &lt; "statistically present structure." Then the planner budget is
+partly a <em>compute</em> budget, and axes 1 and 3 both bind.</li>
+<li>If we want the "deterministic transforms create information" effect to be first-class — e.g. a
+test that <em>constructs</em> a decisive feature the raw reservoir does not directly expose.</li>
+</ul>
+
+<h2>Strategic caveat</h2>
+<p class="warn">Epiplexity is a Jan-2026 measure with a fast-growing citer cloud already
+(financial-epiplexity, thermodynamic-intelligence, finite-time model-selection — all citing it within
+months). Adopting it as core would entangle the project with a moving, crowded bandwagon — the exact
+hazard the novelty gate flagged for eval/DP — and trade our crisp decision-theoretic VoI machinery for
+an order-dependent, estimator-heavy quantity. Keep it as <strong>positioning + optional third axis</strong>,
+not the objective.</p>
+
+<h2>Citation (research-protocol)</h2>
+<p>Anchor asta-verified this session: Finzi, Qiu, Jiang, Izmailov, Kolter &amp; Wilson,
+arXiv:2601.03220 (2026) — definition claims taken from its abstract; "time-bounded MDL" phrasing is
+from follow-on citing work, so treat that specific characterization as secondary until the primary
+text is read.</p>
+</body>
+</html>
