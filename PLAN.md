@@ -56,6 +56,16 @@ Full encirclement map + citations: notes/novelty-gate.html. Verdict:
   shared-source planner with a provable guarantee under a finite information
   ceiling"** — because "best-model ID under budget" (PPI-for-eval) and
   "correlated-belief VoI" (Frazier 2009) are both taken.
+- **Frequentist dual = adaptive data analysis (ADA)** (verified 2026-07-19,
+  `notes/ada-frequentist-dual.html`): ADA is the distribution-free treatment of
+  axis-1 depletion — one sample answers only ~linear adaptive queries naively,
+  ~n² with DP/reusable-holdout stabilization, and n^{3+o(1)} is efficiently
+  impossible (Dwork–Feldman–Hardt–Pitassi–Reingold–Roth STOC 2015 + Science 2015;
+  Hardt–Ullman FOCS 2014; Rogers–Roth–Smith–Thakkar max-information FOCS 2016).
+  We are the model-based dual (ceiling = I(θ;D), adaptivity valid by the
+  likelihood/stopping-rule principle IF the model holds). Silent on axis-2
+  (planning), so the differentiator stands; cite as the frequentist dual, not a
+  competitor.
 
 ## Load-bearing open risk
 

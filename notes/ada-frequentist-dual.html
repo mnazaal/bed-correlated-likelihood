@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive Data Analysis: the frequentist dual of the shared-source ceiling</title>
+<script>
+MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 46rem; margin: 2rem auto; padding: 0 1.2rem;
+         font: 16px/1.6 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size: 1.5rem; line-height: 1.25; }
+  h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 1px solid; border-color: color-mix(in srgb, currentColor 25%, transparent); padding-bottom: .2rem; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .92em; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .95rem; }
+  th, td { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding: .35rem .6rem; text-align: left; }
+  .ref { margin: .6rem 0; padding-left: 1.4rem; text-indent: -1.4rem; }
+  .interp { border-left: 3px solid color-mix(in srgb, currentColor 40%, transparent); padding: .3rem 0 .3rem .8rem; margin: 1rem 0; font-style: italic; }
+  .prov { font-size: .85rem; opacity: .7; margin-top: 2.5rem; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding-top: .6rem; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+
+<h1>Adaptive Data Analysis (ADA) as the frequentist dual of the shared-source ceiling</h1>
+
+<p>This project models Bayesian experimental design over one fixed, depletable
+information source: a target \(\theta\) generates a finite reservoir \(D\), and each
+query \(T_k\) is a noisy functional of the <em>same</em> \(D\). The two departures from
+textbook BED &mdash; <strong>correlation</strong> (queries do not factorize given
+\(\theta\)) and <strong>depletion</strong> (the posterior over \(D\) concentrates toward
+a finite ceiling) &mdash; are exactly the finite-sample-reuse problem that the
+<em>adaptive data analysis</em> line studies, but from the opposite (distribution-free)
+side. This note places that literature as the frequentist dual of the depletion axis.</p>
+
+<h2>The dual</h2>
+
+<p>Both frameworks account for the finite information in one dataset; they differ in
+what they assume.</p>
+
+<ul>
+<li><strong>ADA (distribution-free).</strong> Assume nothing about the data-generating
+process. Adaptively chosen analyses on one sample overfit; validity is bought back by a
+stabilization mechanism (differential privacy / the reusable holdout / bounded
+max-information), at the cost of a finite <em>query budget</em>. The budget is the
+depletion ceiling, enforced without a model.</li>
+<li><strong>This project (model-based).</strong> Assume the generative model
+\(\theta \to D \to \{T_k\}\). Adaptive selection is a deterministic function of already
+observed data, hence non-informative (the standard likelihood / stopping-rule argument),
+so the posterior stays valid regardless of <em>which</em> queries were chosen &mdash;
+<em>provided the model is correct</em>. The ceiling is \(I(\theta; D)\) rather than a
+query count.</li>
+</ul>
+
+<h2>The verified budget picture</h2>
+
+<p>The ADA budget is not a single constant; it splits by regime. Numbers below are from
+the verified sources (Semantic Scholar, 2026-07-19).</p>
+
+<table>
+<thead><tr><th>regime</th><th>valid adaptive statistical queries</th></tr></thead>
+<tbody>
+<tr><td>non-adaptive</td><td>exponential in \(n\)</td></tr>
+<tr><td>adaptive, naive empirical (no stabilization)</td><td>~linear (\(n\))</td></tr>
+<tr><td>adaptive, DP-stabilized, efficient</td><td>~\(n^2\)</td></tr>
+<tr><td>adaptive, DP-stabilized, inefficient</td><td>exponential in \(n\)</td></tr>
+<tr><td>adaptive, efficient &mdash; hardness ceiling</td><td>\(n^{3+o(1)}\) is impossible</td></tr>
+</tbody>
+</table>
+
+<p>So naive reuse collapses an exponential non-adaptive budget to a linear one under
+adaptivity; stabilization buys it back to ~\(n^2\), bracketed below the \(n^3\) hardness
+wall.</p>
+
+<h2>Verified references</h2>
+
+<p class="ref">Dwork, Feldman, Hardt, Pitassi, Reingold, Roth. <strong>Preserving
+Statistical Validity in Adaptive Data Analysis.</strong> STOC 2015 (arXiv:1411.2664,
+2014). <em>Founds ADA; the DP-based mechanism answers exponentially many adaptive
+statistical queries (inefficiently) and ~\(n^2\) efficiently, versus ~linear for the
+naive empirical estimator.</em></p>
+
+<p class="ref">Dwork, Feldman, Hardt, Pitassi, Reingold, Roth. <strong>The reusable
+holdout: Preserving validity in adaptive data analysis.</strong> Science, 2015. <em>The
+applied stabilization mechanism.</em></p>
+
+<p class="ref">Hardt, Ullman. <strong>Preventing False Discovery in Interactive Data
+Analysis Is Hard.</strong> FOCS 2014 (arXiv:1408.1655). <em>Hardness: under a standard
+assumption, no efficient algorithm validly answers \(n^{3+o(1)}\) adaptive statistical
+queries &mdash; the efficient budget is ~\(n^2\) to ~\(n^3\), "almost quantitatively
+tight."</em></p>
+
+<p class="ref">Rogers, Roth, Smith, Thakkar. <strong>Max-Information, Differential
+Privacy, and Post-selection Hypothesis Testing.</strong> FOCS 2016 (arXiv:1604.03924).
+<em>Max-information as a (partially unifying) measure controlling adaptive
+generalization; (&epsilon;,&delta;)-DP implies bounded approximate max-information on
+product-distribution inputs, sufficient to correct adaptively chosen p-values.</em></p>
+
+<h2>The information-measure bridge (interpretation, not a claim from these papers)</h2>
+
+<div class="interp">
+Rogers et al. make <strong>max-information</strong> the quantity controlling adaptive
+generalization, and max-information is a max-divergence relative of the mutual
+information between the dataset and the analysis outputs, \(I(D;\,\text{outputs})\). Our
+planner's objective (EIG / VoI) is also a mutual information, \(I(\theta;\,\text{outputs})\).
+Same currency &mdash; <em>leakage</em> \(I(D;\text{outputs})\) on the ADA side vs
+<em>value</em> \(I(\theta;\text{outputs})\) on ours &mdash; which is why the two feel
+like the same accounting of one dataset. This correspondence is our framing; none of the
+cited papers state it.
+</div>
+
+<h2>How it slots into the three axes</h2>
+
+<p>ADA is the distribution-free treatment of <strong>axis 1 (depletion &rarr; ceiling)</strong>.
+It is silent on <strong>axis 2 (correlation/synergy &rarr; planning difficulty)</strong>,
+which is where greedy loses to OPT (\(\gamma \approx 0.95\), the Das&ndash;Kempe
+submodularity-ratio route) &mdash; ADA's budget is about statistical validity, not the
+planner's near-optimality. The differentiator sentence is unthreatened: ADA gives a
+model-free validity ceiling; this project gives a model-based planner <em>with a
+guarantee under</em> that ceiling. Positioning line: <em>ADA is the frequentist dual that
+buys validity by assuming nothing and paying a query budget; we buy adaptivity-validity
+by assuming a generative model, and spend the effort on the planning guarantee ADA never
+addresses.</em></p>
+
+<p class="prov">Provenance: citations verified via Semantic Scholar (asta-mcp) on
+2026-07-19; venues/years/arXiv IDs confirmed. Budget table drawn from the abstracts of
+the Dwork et al. (2015) and Hardt&ndash;Ullman (2014) papers. The dual framing and the
+max-information&harr;EIG bridge are this project's interpretation. Companion:
+<code>~/projects/bed-d-sep</code> (the causal-discovery application; its PLAN records the
+same ADA connection as the E6 misspecification signature).</p>
+
+</body>
+</html>
