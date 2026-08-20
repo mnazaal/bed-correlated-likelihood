@@ -3,9 +3,14 @@
 The objective is expected total identification information — the reduction in target
 entropy — accumulated over a budget of CI tests. Because outcomes are deterministic in D,
 the reachable beliefs form a finite tree keyed by the live-table support, so the exact
-optimal adaptive policy is computable by memoized DP. Comparing greedy to that optimum as
-the reservoir depletes (n shrinks) is the R1 go/no-go: adaptive submodularity would
-guarantee greedy >= (1 - 1/e) * optimum at every budget and ceiling.
+optimal adaptive policy is computable by memoized DP. Comparing greedy to that optimum is
+the R1 measurement: adaptive submodularity would guarantee greedy >= (1 - 1/e) * optimum
+at every budget and ceiling.
+
+MEASURED (2026-07-15): adaptive submodularity does NOT hold here, yet greedy still reaches
+~0.95 of optimum on rich 4-variable instances -- far above the (1 - 1/e) worst case. The
+gap tracks correlation strength, and WIDENS as the ceiling loosens (larger n), so this is
+not a depletion effect.
 """
 
 from __future__ import annotations

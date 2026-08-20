@@ -88,7 +88,12 @@ def g2_statistic(counts: NDArray[np.int64], test: CITest, n_vars: int = 3) -> fl
 
 
 def ci_outcome(counts: NDArray[np.int64], test: CITest, n_vars: int = 3, alpha: float = 0.05) -> int:
-    """Binary outcome: 1 if independence is rejected at level `alpha`, else 0."""
+    """Binary outcome: 1 if independence is rejected, else 0.
+
+    Only alpha=0.05 is supported -- the critical values are tabulated, not computed, so the
+    argument exists to make the level explicit at call sites, not to vary it. Passing
+    anything else raises rather than silently using the 0.05 thresholds.
+    """
     if alpha != 0.05:
         raise NotImplementedError("only alpha=0.05 critical values are tabulated")
     return int(g2_statistic(counts, test, n_vars) > CHI2_CRIT_05[test.df])

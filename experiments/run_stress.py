@@ -17,7 +17,11 @@ from math import comb
 
 from bed_ceiling.belief import build_model, entropy_bits, initial_joint, target_posterior
 from bed_ceiling.dags import default_structures_4v
-from bed_ceiling.probe import approximation_sweep, submodularity_violations
+from bed_ceiling.probe import (
+    approximation_sweep,
+    min_informative_ratio,
+    submodularity_violations,
+)
 
 ONE_MINUS_INV_E = 1.0 - 1.0 / 2.718281828459045
 
@@ -46,10 +50,14 @@ def main(n: int, max_budget: int) -> None:
     rows = approximation_sweep(model, budgets)
     print(f"\n{'budget':>6} {'optimum':>9} {'greedy':>9} {'ratio':>7}")
     for r in rows:
+        if not r.informative:
+            print(f"{r.budget:>6} {r.optimum:>9.4f} {r.greedy:>9.4f} {'--':>7}  <-- menu exhausted, excluded")
+            continue
         flag = "" if r.ratio >= ONE_MINUS_INV_E else "  <-- below (1-1/e)"
         print(f"{r.budget:>6} {r.optimum:>9.4f} {r.greedy:>9.4f} {r.ratio:>7.4f}{flag}")
-    min_ratio = min(r.ratio for r in rows)
-    print(f"min greedy/opt ratio = {min_ratio:.4f}  (1 - 1/e = {ONE_MINUS_INV_E:.4f})")
+    min_ratio, n_degenerate = min_informative_ratio(rows)
+    skipped = f", {n_degenerate} degenerate budget(s) excluded" if n_degenerate else ""
+    print(f"min greedy/opt ratio = {min_ratio:.4f}  (1 - 1/e = {ONE_MINUS_INV_E:.4f}{skipped})")
 
     rep = submodularity_violations(model, max_depth=2)
     print(

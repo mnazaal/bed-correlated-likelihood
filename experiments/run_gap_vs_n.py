@@ -19,6 +19,7 @@ from math import comb
 from bed_ceiling.belief import build_model
 from bed_ceiling.dags import default_structures_4v
 from bed_ceiling.policy import greedy_value, optimal_value
+from bed_ceiling.probe import RatioRow
 
 
 def main(budget: int, ns: list[int]) -> None:
@@ -28,10 +29,11 @@ def main(budget: int, ns: list[int]) -> None:
         t = time.time()
         ov = optimal_value(model, budget=budget)
         gv = greedy_value(model, budget=budget)
-        ratio = 1.0 if ov <= 1e-12 else gv / ov
+        row = RatioRow(budget, ov, gv)
+        ratio = f"{row.ratio:.4f}" if row.informative else "-- (menu exhausted)"
         print(
             f"n={n} ({ntab} tables) budget={budget}: opt={ov:.4f} greedy={gv:.4f} "
-            f"ratio={ratio:.4f} ({time.time() - t:.1f}s)",
+            f"ratio={ratio} ({time.time() - t:.1f}s)",
             flush=True,
         )
 

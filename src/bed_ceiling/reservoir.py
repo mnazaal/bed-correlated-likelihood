@@ -1,8 +1,14 @@
-"""The shared reservoir D: contingency tables over 8 cells, and their generative law.
+"""The shared reservoir D: contingency tables over the cell space, and their generative law.
 
-Three binary variables X, Y, Z give 2**3 = 8 cells. A structure theta fixes cell
-probabilities p_theta; the reservoir is one draw D ~ Multinomial(n, p_theta). Because n
-is small we enumerate every possible D exactly, so the posterior over D is exact.
+A structure theta fixes cell probabilities p_theta; the reservoir is one draw
+D ~ Multinomial(n, p_theta). Because n is small we enumerate every possible D exactly, so
+the posterior over D is exact.
+
+`Structure`, `enumerate_tables` and `table_logpmfs` are general in the number of cells:
+`dags.py` builds 4-variable (16-cell) structures through the same dataclass. The
+module-level NVARS / NCELLS / CHI2 constants are the 3-variable defaults used by
+`structures.py` and `run_probe.py`; anything wanting 4 variables passes its own cell count
+rather than reading them.
 """
 
 from __future__ import annotations
@@ -17,7 +23,6 @@ NVARS = 3
 NCELLS = 1 << NVARS  # 8
 
 # Cell index encodes (x, y, z) as 4*x + 2*y + z, so bit 2 = X, bit 1 = Y, bit 0 = Z.
-VAR_BIT = {"X": 2, "Y": 1, "Z": 0}
 
 
 @dataclass(frozen=True)
