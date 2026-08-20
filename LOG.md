@@ -10,12 +10,12 @@ theory core's central assumption is **falsified in a useful way**, and the guara
 re-scoped.
 
 **Done this session (each has its own LOG entry below + a notes/ artifact):**
-1. Composition-theory framing of the ceiling → `notes/composition-of-tests.html`. Three
+1. Composition-theory framing of the ceiling → `notes/deriv-composition-of-tests.html`. Three
    established composition frameworks, one facet each; "operator algebra" is the wrong shape →
    belief-process/POMDP; adaptive submodularity is the only compositional law that could survive.
 2. Built the exact enumerable R1 probe (`src/bed_ceiling/`, 27 tests, ruff+ty clean). Tier A
    (3-var) + harder stress test (4-var/24-test/binding budget via `dags.py`).
-3. Epiplexity (Wilson lab) evaluated → `notes/epiplexity-third-axis.html`: not the objective,
+3. Epiplexity (Wilson lab) evaluated → `notes/lit-epiplexity-third-axis.html`: not the objective,
    kept as an orthogonal **third axis** (compute-boundedness).
 
 **Load-bearing results (inlined so they survive artifact loss):**
@@ -67,7 +67,7 @@ a genuine THIRD axis** of the shared reservoir, orthogonal to the two we separat
 depletion = statistical ceiling, (2) correlation = planning difficulty, (3) compute-boundedness
 = epiplexity. Only bites if CI tests are modeled as compute-limited estimators. Also a framing
 bridge ("bounded observer applies deterministic transforms to one fixed dataset"). Full
-reasoning + trigger conditions + strategic caveat: `notes/epiplexity-third-axis.html`.
+reasoning + trigger conditions + strategic caveat: `notes/lit-epiplexity-third-axis.html`.
 
 ## 2026-07-15 (session 2) — R1 harder stress test: greedy IS trapped, gap grows with n
 
@@ -139,7 +139,7 @@ open a real greedy gap? Probe runner: `experiments/run_probe.py`.
 
 ## 2026-07-14 (session 2) — composition-theory framing of the ceiling
 
-Working note: `notes/composition-of-tests.html`. "Repeated CI test on one sample,
+Working note: `notes/deriv-composition-of-tests.html`. "Repeated CI test on one sample,
 informativeness decays" = three established composition frameworks, one facet each —
 **max-information / adaptive data analysis** (the literal ceiling, already owned →
 scoop threat), **MI chain rule under a fixed sufficient statistic** (exact but
@@ -167,7 +167,7 @@ co-thread behind bed-d-sep.
   surrogate first (fallback induced-Σ); adaptive-submodular planner; eval + DP
   demoted to illustrations.
 - Adversarial novelty gate: 4 asta search waves + citation-tree expansion on the
-  two closest anchors. Full encirclement map + citations: notes/novelty-gate.html.
+  two closest anchors. Full encirclement map + citations: notes/lit-novelty-gate.html.
 - Sequencing (decide-priority): bed-d-sep = de-risked floor; theory = dual-use
   co-thread; viability gate DECOUPLED from bed-d-sep's submission (theory may lead
   → bed-d-sep becomes its causal-discovery application).
@@ -209,9 +209,9 @@ Decides whether the theory core has a theorem or a counterexample.
   protected"); use Read/Write/Edit (which work) for that repo, not shell.
 - asta-mcp `get_citations` on high-cite papers returns huge payloads saved to a
   scratchpad file — query with jq, don't inline. (Those dump files are NOT
-  load-bearing; conclusions are in notes/novelty-gate.html.)
+  load-bearing; conclusions are in notes/lit-novelty-gate.html.)
 
-**Entry point next session:** read this project's `PLAN.md` → `notes/novelty-gate.html`.
+**Entry point next session:** read this project's `PLAN.md` → `notes/lit-novelty-gate.html`.
 Next action: bed-d-sep manuscript (pull/interpret E9, scaffold LaTeX per
 bed-d-sep/PLAN.md) as the team focus, with the R1 toy probe as the dual-use
 side-task. Scoop re-check ~Oct 2026 (PPI-eval tree + DP-BAI / Blind-Targeting

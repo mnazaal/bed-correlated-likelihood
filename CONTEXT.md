@@ -1,7 +1,7 @@
 # CONTEXT — glossary
 
 Shared vocabulary for the methods paper. Pure glossary; decisions live in
-PLAN.md, the novelty map in notes/novelty-gate.html.
+PLAN.md, the novelty map in notes/lit-novelty-gate.html.
 
 **Shared source / reservoir (D)** — the single fixed information object every
 experiment queries (a dataset, its empirical distribution, or sufficient

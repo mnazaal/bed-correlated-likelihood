@@ -9,7 +9,7 @@ uncontested empirical flagship; this project generalizes its correlated
 one-dataset channel.
 
 Status: R1 probe CODE EXISTS (`src/bed_ceiling/`, exact enumerable toy, 27 tests
-green). Framing + adversarial novelty gate done 2026-07-14 (notes/novelty-gate.html).
+green). Framing + adversarial novelty gate done 2026-07-14 (notes/lit-novelty-gate.html).
 R1 partially resolved 2026-07-15 (adaptive submodularity false, greedy trapped ~5%,
 γ≈0.95 target). Running as a **dual-use co-thread** behind bed-d-sep (see Sequencing)
 — NOT cold-parked. Session-2 handoff in LOG.md.
@@ -46,7 +46,7 @@ SAME D. Both departures from standard BED emerge from conditioning on D:
 
 ## Novelty gate (2026-07-14, asta-verified) — verdict REFINE
 
-Full encirclement map + citations: notes/novelty-gate.html. Verdict:
+Full encirclement map + citations: notes/lit-novelty-gate.html. Verdict:
 - The integrated object is UNCLAIMED, but every component is owned separately,
   and both showcase applications (eval, DP) are crowded and fast-moving.
 - **Lead with the THEORY CORE** (generative model + ceiling + planner guarantee
@@ -57,7 +57,7 @@ Full encirclement map + citations: notes/novelty-gate.html. Verdict:
   ceiling"** — because "best-model ID under budget" (PPI-for-eval) and
   "correlated-belief VoI" (Frazier 2009) are both taken.
 - **Frequentist dual = adaptive data analysis (ADA)** (verified 2026-07-19,
-  `notes/ada-frequentist-dual.html`): ADA is the distribution-free treatment of
+  `notes/lit-ada-frequentist-dual.html`): ADA is the distribution-free treatment of
   axis-1 depletion — one sample answers only ~linear adaptive queries naively,
   ~n² with DP/reusable-holdout stabilization, and n^{3+o(1)} is efficiently
   impossible (Dwork–Feldman–Hardt–Pitassi–Reingold–Roth STOC 2015 + Science 2015;
@@ -75,7 +75,7 @@ The synthetic-toy probe — enumerable reservoir D, greedy vs exact optimum as t
 reservoir depletes — decides whether the theory core has a theorem or a
 counterexample. Dual-use: it also validates bed-d-sep's greedy selection.
 
-_Reframe (session 2, notes/composition-of-tests.html):_ "repeated test on one
+_Reframe (session 2, notes/deriv-composition-of-tests.html):_ "repeated test on one
 sample" is NOT an operator algebra — the operator is stateful, non-idempotent,
 history-dependent (its transfer function is the current reservoir posterior). The
 right object is a controlled process on that posterior (a POMDP with the reservoir
@@ -105,7 +105,7 @@ submodularity ratio (Das–Kempe).
 _Harder stress test (2026-07-15, 4-var / 24-test / binding budget, see LOG):_ the Tier-A
 caveat was right — greedy IS trapped once the instance is rich (γ ≈ 0.95 vs OPT, ~10× the
 Tier-A gap), and the gap **widens as the ceiling loosens**. Two conclusions fix the theory:
-- **Separate the effects — now three axes** (see `notes/epiplexity-third-axis.html`).
+- **Separate the effects — now three axes** (see `notes/lit-epiplexity-third-axis.html`).
   (1) *depletion* → statistical information *ceiling* (how much is extractable);
   (2) *correlation/synergy* → *planning* difficulty (how well greedy tracks OPT — empirically
   the planning loss is the correlation's doing, not the ceiling's); (3) *compute-boundedness*
