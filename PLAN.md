@@ -1,5 +1,60 @@
 # bed-correlated-likelihood: BED over a shared, depletable information source
 
+<!-- session-handoff:begin (2026-08-20) -->
+**Branch.** `claude/docs-standard-alignment` off `main`, unmerged, no remote.
+Realigns the standing docs and `notes/` to `context-project-docs`: notes renamed to
+the prefixed vocabulary, PLAN corrected against a fresh code map, this block,
+`notes/claims.md`, and a `research-map`-generated `README.md` + `notes/main.html`.
+No code was touched. Merging to `main` is the user's call.
+
+**Where the research stands.** R1 is re-scoped, not closed. Exact adaptive
+submodularity is FALSE and greedy is measurably trapped (γ≈0.95), so the viability
+gate is now a submodularity-ratio / bounded-synergy bound (Das–Kempe) — which exists
+neither in code nor on paper. Read "Load-bearing open risk" below.
+
+**Distrust these until fixed** (found 2026-08-20 by a full code map; all code-side
+and all still open — the three PLAN-side corrections from the same map are already
+applied, to the setting's scope, decision 3's status, and the tightness sub-question):
+- `probe.py:36-38` scores degenerate budgets as ratio 1.0 — see the measurement
+  caveat under the open risk. Affects Tier-A's n=4 minimum only.
+- `probe.py:10`, `run_probe.py:4`, `policy.py:7-8` docstrings still assert the R1
+  break appears as n SHRINKS. It rises with n, and the 2026-07-15 LOG entry says so
+  explicitly. Stale pre-Tier-A framing left in the code.
+- `ci_tests.py:90` accepts an `alpha` argument, then raises `NotImplementedError` for
+  anything but 0.05 — contradicting its own docstring.
+- `reservoir.py`'s module docstring and `NVARS = 3` still describe the 3-variable
+  case that `dags.py` generalized past.
+
+**Env quirks.**
+- Exact-OPT DP is affordable only to budget 4 (~15 s at n=4; ~65 s at n=6 budget 3);
+  budget 5+ times out. `run_stress.py` DEFAULTS to `max_budget=5`, so the bare
+  invocation is the one that hangs.
+- `run_gap_vs_n.py` argv is `[budget] [n ...]`, positional and unguarded — passing
+  bare n values silently runs a budget sweep instead.
+- pytest collects any module-level `test_`-prefixed name imported into a test file;
+  keep library functions off that prefix.
+- `pytest` is not on PATH — use `.venv/bin/pytest`.
+- This harness blocks Bash on `~/projects/bed-d-sep` paths and on any command
+  matching `**/*.tex`; use Read/Write/Edit, or hand the user a shell command to run.
+- asta-mcp `get_citations` on high-cite papers returns huge payloads; query the saved
+  file with jq rather than inlining it.
+- No `.gitignore` in this repo, so `__pycache__/` is permanent untracked noise.
+
+**Entry point.** Read "Load-bearing open risk" below, then pick one:
+(a) attempt the submodularity-ratio / bounded-synergy bound with γ read off the
+correlation structure — the real viability question; or
+(b) Tier B — sweep the greedy gap against off-diagonal induced-Σ mass to tie γ to
+meta-dependence directly. The harness is `experiments/run_gap_vs_n.py`, but **the
+Σ-mass knob does not exist**: `dags.py:24` `build_joint(..., w=1.6)` is the nearest
+seam and no script exposes `w`, so it needs plumbing before this can run.
+
+**Exit criteria** (both re-run and passing 2026-08-20):
+- `.venv/bin/pytest -q` → `27 passed`
+- `uv run python experiments/run_gap_vs_n.py 3 4` → `opt=0.2174 greedy=0.2090 ratio=0.9615`
+
+**Scratchpad.** Nothing to promote; this session's output is the committed docs.
+<!-- session-handoff:end -->
+
 Methods/theory paper. General Bayesian experimental design where every
 "experiment" is a query against ONE fixed information reservoir, so query
 outcomes are correlated (through the shared data) and the reservoir's
@@ -12,7 +67,7 @@ Status: R1 probe CODE EXISTS (`src/bed_ceiling/`, exact enumerable toy, 27 tests
 green). Framing + adversarial novelty gate done 2026-07-14 (notes/lit-novelty-gate.html).
 R1 partially resolved 2026-07-15 (adaptive submodularity false, greedy trapped ~5%,
 γ≈0.95 target). Running as a **dual-use co-thread** behind bed-d-sep (see Sequencing)
-— NOT cold-parked. Session-2 handoff in LOG.md.
+— NOT cold-parked. Cross-session state: the handoff block above.
 
 ## Setting (candidate B)
 
