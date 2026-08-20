@@ -1,4 +1,4 @@
-<!-- research-map (generated from cc94df3, 2026-08-20) -->
+<!-- research-map (generated from 6486c0e, 2026-08-20) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,36 +31,35 @@ mermaid.initialize({startOnLoad: true, theme: window.matchMedia('(prefers-color-
 <body>
 <h1>Project map — bed-correlated-likelihood</h1>
 
-<p class="prov"><strong>Generated</strong> by <code>research-map</code> from <code>cc94df3</code>,
-2026-08-20. Regenerated top-to-bottom, never hand-edited — if HEAD has moved past that
-commit, treat this as stale and regenerate rather than patch.
+<p class="prov"><strong>Generated</strong> by <code>research-map</code> from <code>6486c0e</code>,
+2026-08-20. Regenerated top-to-bottom, never hand-edited — if HEAD has moved past that commit,
+treat this as stale and regenerate rather than patch.
 Claims and evidence: <code>claims.md</code>. Decisions, risks, execution order and
 cross-session state: <code>../PLAN.md</code>. Runs and results: <code>../LOG.md</code>.</p>
 
 <h2>What this computes</h2>
 
-<p>An exact, fully enumerable Bayesian-experimental-design toy. A structure $\theta$
-(a DAG over 3 or 4 binary variables) generates a reservoir $D \sim
-\mathrm{Multinomial}(n, p_\theta)$, where $D$ is a <em>contingency table</em> over
-$2^k$ cells. Every possible table is enumerated by stars-and-bars, so the joint
-$P(\theta, D)$ is a dense $(S, T)$ matrix and nothing is ever sampled. Each CI query
-$T_k$ is a $G^2$ statistic computed from that same table and thresholded at
-$\chi^2_{0.05}$, so it is a <strong>deterministic</strong> binary functional of $D$;
-observing an outcome masks the joint to consistent tables and renormalizes. Two
-planners run over the resulting finite belief tree — myopic greedy and an exact
-memoized DP optimum. There is no learning, no optimizer and no I/O.</p>
+<p>An exact, fully enumerable Bayesian-experimental-design toy. A structure $\theta$ (a DAG
+over 3 or 4 binary variables) generates a reservoir $D \sim \mathrm{Multinomial}(n,
+p_\theta)$, where $D$ is a <em>contingency table</em> over $2^k$ cells. Every possible table
+is enumerated by stars-and-bars, so the joint $P(\theta, D)$ is a dense $(S, T)$ matrix and
+nothing is ever sampled. Each CI query $T_k$ is a $G^2$ statistic computed from that same
+table and thresholded at $\chi^2_{0.05}$, so it is a <strong>deterministic</strong> binary
+functional of $D$; observing an outcome masks the joint to consistent tables and
+renormalizes. Two planners run over the resulting finite belief tree — myopic greedy and an
+exact memoized DP optimum. There is no learning, no optimizer and no I/O.</p>
 
 <p>The correlated likelihood is emergent, not posited:</p>
 
 $$p(T_{1:K}\mid\theta) \;=\; \int \prod_k p(T_k\mid D)\, p(D\mid\theta)\, dD
 \;\neq\; \prod_k p(T_k \mid \theta).$$
 
-<p>Because the code makes $p(T_k \mid D)$ a point mass, the inner product is
-degenerate and <em>all</em> dependence between queries flows through the shared $D$.
-That is the point: it isolates the mechanism under test.</p>
+<p>Because the code makes $p(T_k \mid D)$ a point mass, the inner product is degenerate and
+<em>all</em> dependence between queries flows through the shared $D$. That is the point: it
+isolates the mechanism under test.</p>
 
-<p>The planner's objective is the expected entropy reduction of the identification
-target $Y$ — the CI signature (Markov class), not the DAG:</p>
+<p>The planner's objective is the expected entropy reduction of the identification target
+$Y$ — the CI signature (Markov class), not the DAG:</p>
 
 $$\mathrm{EIG}(T_k \mid h) \;=\; H\big(Y \mid h\big) \;-\;
 \sum_{o \in \{0,1\}} P(T_k = o \mid h)\, H\big(Y \mid h, T_k = o\big),$$
@@ -86,9 +85,9 @@ graph TD
 </pre>
 </div>
 
-<p><code>reservoir.py</code> and <code>ci_tests.py</code> are the only leaves (numpy
-only). <code>__init__.py</code> is a docstring with zero imports — the package
-exports nothing, and every consumer uses full submodule paths.</p>
+<p><code>reservoir.py</code> and <code>ci_tests.py</code> are the only leaves (numpy only).
+<code>__init__.py</code> is a docstring with zero imports — the package exports nothing, and
+every consumer uses full submodule paths.</p>
 
 <h3>Dataflow</h3>
 
@@ -111,99 +110,85 @@ graph LR
 
 <table>
 <tr><th>Concept</th><th>Implementation</th></tr>
-<tr><td>Generative model $\theta \to D$</td><td><code>reservoir.py:23</code> <code>Structure</code>; <code>:47</code> <code>enumerate_tables</code> (stars and bars); <code>:80</code> <code>table_logpmfs</code>; assembled at <code>belief.py:52-53</code></td></tr>
-<tr><td>Exact posterior / belief state</td><td><code>belief.py:22</code> <code>Model</code>; <code>:75</code> <code>initial_joint</code>; <code>:103</code> <code>condition</code> (mask + renormalize); <code>:81</code> <code>target_posterior</code>. The belief is determined by its support alone — <code>policy.py:25</code> <code>_support_key</code></td></tr>
-<tr><td>CI outcome as a functional of $D$</td><td><code>ci_tests.py:24</code> <code>CITest</code>; <code>:57</code> <code>_strata</code>; <code>:72</code> <code>g2_statistic</code>; <code>:90</code> <code>ci_outcome</code>; precomputed at <code>belief.py:54-56</code></td></tr>
+<tr><td>Generative model $\theta \to D$</td><td><code>reservoir.py:29</code> <code>Structure</code>; <code>:52</code> <code>enumerate_tables</code> (stars and bars); <code>:85</code> <code>table_logpmfs</code></td></tr>
+<tr><td>Exact posterior / belief state</td><td><code>belief.py:22</code> <code>Model</code>; <code>:75</code> <code>initial_joint</code>; <code>:103</code> <code>condition</code> (mask + renormalize); <code>:81</code> <code>target_posterior</code>. The belief is determined by its support alone — <code>policy.py:30</code> <code>_support_key</code></td></tr>
+<tr><td>CI outcome as a functional of $D$</td><td><code>ci_tests.py:25</code> <code>CITest</code>; <code>:72</code> <code>g2_statistic</code>; <code>:90</code> <code>ci_outcome</code></td></tr>
 <tr><td>Expected information gain</td><td><code>belief.py:118</code> <code>expected_info_gain</code>; <code>:90</code> <code>entropy_bits</code>; <code>:96</code> <code>outcome_masses</code></td></tr>
-<tr><td>Greedy planner</td><td><code>policy.py:63</code> <code>greedy_value</code></td></tr>
-<tr><td>Exact optimum (DP over the menu)</td><td><code>policy.py:30</code> <code>optimal_value</code>, memo keyed <code>(support, used, budget)</code> at <code>:43</code></td></tr>
-<tr><td>Adaptive-submodularity violations</td><td><code>probe.py:57</code> <code>submodularity_violations</code>; the excess itself at <code>:88</code></td></tr>
-<tr><td>greedy/OPT ratio ($\gamma$)</td><td><code>probe.py:30</code> <code>RatioRow</code>; <code>:41</code> <code>approximation_sweep</code>; duplicated inline at <code>run_gap_vs_n.py:31</code></td></tr>
+<tr><td>Greedy planner</td><td><code>policy.py:68</code> <code>greedy_value</code>; tie-break <code>np.argmax</code> at <code>:83</code></td></tr>
+<tr><td>Exact optimum (DP over the menu)</td><td><code>policy.py:35</code> <code>optimal_value</code>, memo keyed <code>(support, used, budget)</code> at <code>:48</code></td></tr>
+<tr><td>Adaptive-submodularity violations</td><td><code>probe.py:83</code> <code>submodularity_violations</code>; the excess itself at <code>:114</code></td></tr>
+<tr><td>greedy/OPT ratio ($\gamma$)</td><td><code>probe.py:39</code> <code>RatioRow</code> (<code>:45</code> <code>informative</code>, <code>:50</code> <code>ratio</code>); <code>:60</code> <code>min_informative_ratio</code>; <code>:67</code> <code>approximation_sweep</code></td></tr>
 <tr><td>Structures and targets</td><td>4-var: <code>dags.py:63</code> <code>default_dags_4v</code> (8 DAGs), <code>:58</code> <code>ci_signature</code>, <code>:77</code> <code>default_structures_4v</code>. 3-var: <code>structures.py:62</code> <code>default_structures</code></td></tr>
 <tr><td>Reservoir summary / induced-$\Sigma$ surrogate</td><td><strong>absent</strong> — see divergences</td></tr>
-<tr><td>The ceiling $I(\theta; D)$</td><td><strong>absent</strong> — see divergences</td></tr>
+<tr><td>The ceiling $I(\theta; D)$</td><td><strong>absent as a computation</strong>, but see the saturation result below</td></tr>
 </table>
 
 <h2>The property under test</h2>
 
-<p>Adaptive submodularity requires the expected marginal gain of a query to be
-non-increasing as the history grows: for histories $h \subseteq h'$,</p>
+<p>Adaptive submodularity requires the expected marginal gain of a query to be non-increasing
+as the history grows: for histories $h \subseteq h'$,</p>
 
 $$\Delta(T \mid h) \;\ge\; \Delta(T \mid h'), \qquad
 \Delta(T \mid h) = \mathrm{EIG}(T \mid h).$$
 
-<p><code>probe.py:57</code> checks this pointwise by brute force, counting each
-$(T, h, h')$ pair where $\Delta(T \mid h') - \Delta(T \mid h) > \texttt{tol}$. The
-measured violation rate <em>rises</em> with $n$ — 5% at $n{=}4$, 42% at $n{=}12,14$ —
-which is the evidence that the driver is correlation rather than ceiling tightness.
-The fallback target is a submodularity ratio $\gamma$ giving greedy a
-$(1 - e^{-\gamma})$ guarantee; empirically $\gamma \approx 0.95$, far above the
-pessimistic $1 - 1/e \approx 0.632$. No $\gamma$ is computed in code — it is read off
-printed output by hand.</p>
+<p><code>probe.py:83</code> checks this pointwise by brute force, counting each $(T, h, h')$
+pair where $\Delta(T \mid h') - \Delta(T \mid h) > \texttt{tol}$. The measured violation rate
+<em>rises</em> with $n$ — 5% at $n{=}4$, 42% at $n{=}12,14$ — which is the evidence that the
+driver is correlation rather than ceiling tightness. The fallback target is a submodularity
+ratio $\gamma$ giving greedy a $(1 - e^{-\gamma})$ guarantee; empirically $\gamma \approx
+0.95$, far above the pessimistic $1 - 1/e \approx 0.632$. No $\gamma$ is computed in code —
+it is read off printed output by hand.</p>
+
+<div class="thesis">
+<p><strong>OPT saturates rather than decaying</strong> (measured 2026-08-20). Once the menu
+stops carrying information, the optimal value plateaus at the extractable information for
+that $n$ — $0.0844$ at $n{=}4$ and $0.1229$ at $n{=}6$, flat from budget 3 onward — instead
+of falling toward $0$. That plateau height <em>is</em> a measured ceiling quantity, and it is
+already in the probe's output. It is the cheapest available instrument for the tightness
+sub-question that <code>../PLAN.md</code> lists as blocked.</p>
+</div>
 
 <h2>Divergences: plan vs code</h2>
 
-<p class="prov">Working findings, kept out of the README. Each is evidence-backed;
-the open code-side items are also listed in <code>../PLAN.md</code>'s handoff block.</p>
+<p class="prov">Working findings, kept out of the README. Each is evidence-backed. The
+code-side defects found in the 2026-08-20 map were all repaired in <code>fa0c3a6</code> and
+no longer appear here; what remains is genuine gap, not staleness.</p>
 
 <h3>In the plan, not in the code</h3>
 
 <table>
 <tr><th>Claimed</th><th>Reality</th></tr>
-<tr><td>Low-dim reservoir summary, "the chosen v1 representation" (PLAN decision 3, <code>../CONTEXT.md</code>)</td><td>Not implemented. <code>belief.py:75</code> carries the full exact joint. The stated fallback (induced-$\Sigma$) is absent too, so <em>neither</em> branch exists. Expected at toy scale; PLAN now marks it decided-not-implemented.</td></tr>
+<tr><td>Low-dim reservoir summary, "the chosen v1 representation" (PLAN decision 3, <code>../CONTEXT.md</code>)</td><td>Not implemented. <code>belief.py:75</code> carries the full exact joint. The stated fallback (induced-$\Sigma$) is absent too, so <em>neither</em> branch exists. Expected at toy scale; PLAN marks it decided-not-implemented.</td></tr>
 <tr><td>Σ-mass sweep knob (PLAN "Added probe knob")</td><td>Zero occurrences of any covariance token. <code>dags.py:24</code> <code>build_joint(..., w=1.6)</code> is the nearest seam — an edge-strength parameter — and no experiment script exposes it.</td></tr>
-<tr><td>The ceiling as a planning target ("tightness sub-question")</td><td>Nothing computes $I(\theta;D)$ or any max-information bound. Depletion is observable only indirectly, as EIG$\,\to 0$. The sub-question cannot be answered as instrumented.</td></tr>
-<tr><td>EC²-style adaptive-submodular surrogate; submodularity-ratio bound</td><td>Both absent. One objective exists (<code>belief.py:118</code>); there is no curvature or synergy quantity.</td></tr>
+<tr><td>The ceiling as a planning target ("tightness sub-question")</td><td>Nothing computes $I(\theta;D)$ or a max-information bound. Partially mitigated: the OPT plateau above is a measured extractable-information quantity, so the sub-question now has a cheap route in even though no explicit ceiling is calculated.</td></tr>
+<tr><td>EC²-style adaptive-submodular surrogate; submodularity-ratio bound</td><td>Both absent. One objective exists (<code>belief.py:118</code>); there is no curvature or synergy quantity, and no symbol named <code>gamma</code>.</td></tr>
 </table>
 
 <h3>In the code, not in the plan</h3>
 
 <ul>
-<li><strong>Queries are noiseless given $D$.</strong> <code>ci_tests.py:90</code> is a hard threshold and <code>belief.py:104</code> conditions by exact masking. Deliberate and now stated in PLAN, but it means the probe tests the special case, not the general "(noisy) functional" setting.</li>
-<li><strong>$D$ is a sufficient statistic, not a dataset</strong> (<code>reservoir.py:1-6</code>). Statistically fine, but it assumes away the raw-data view that the compute-boundedness axis presumes.</li>
-<li><strong>The target prior is non-uniform.</strong> <code>belief.py:60-61</code> puts a uniform prior over <em>structures</em>; since chain and common_cause share a target, the 3-var target prior is $(0.5, 0.25, 0.25)$, $H = 1.5$ bits. Never stated.</li>
-<li><strong>Correlation strength is a magic constant</strong> — <code>dags.py:24</code> <code>w=1.6</code>, and the hardcoded 0.8/0.2 CPDs at <code>structures.py:20-21,33-34</code>. These <em>are</em> the correlation knob, undocumented as such.</li>
-<li><strong>Greedy tie-break</strong> is lowest test index via <code>np.argmax</code> (<code>policy.py:78</code>), unstated and outcome-affecting on a symmetric menu.</li>
+<li><strong>Queries are noiseless given $D$.</strong> <code>ci_tests.py:90</code> is a hard threshold and <code>belief.py:103</code> conditions by exact masking. Deliberate and now stated in PLAN, but it means the probe tests the special case, not the general "(noisy) functional" setting.</li>
+<li><strong>$D$ is a sufficient statistic, not a dataset.</strong> Statistically fine, but it assumes away the raw-data view that the compute-boundedness axis presumes.</li>
+<li><strong>The target prior is non-uniform.</strong> <code>belief.py:61</code> puts a uniform prior over <em>structures</em>; since chain and common_cause share a target, the 3-var target prior is $(0.5, 0.25, 0.25)$, $H = 1.5$ bits. Never stated in the plan.</li>
+<li><strong>Correlation strength is a magic constant</strong> — <code>dags.py:24</code> <code>w=1.6</code>, and the hardcoded 0.8/0.2 CPDs in <code>structures.py</code>. These <em>are</em> the correlation knob, undocumented as such.</li>
+<li><strong>Greedy tie-break</strong> is lowest test index via <code>np.argmax</code> (<code>policy.py:83</code>), unstated and outcome-affecting on a symmetric menu.</li>
 </ul>
 
-<h3>Suspected defects</h3>
-
-<div class="warn">
-<p><strong>The ratio floor inflates a headline.</strong> <code>probe.py:36-38</code>
-(duplicated at <code>run_gap_vs_n.py:31</code>) returns $1.0$ whenever
-$\mathrm{OPT} \le 10^{-12}$, so a budget past the point where the menu still carries
-information scores as <em>perfect</em>. Because the reported figure is a
-<strong>minimum</strong> over budgets, this can only inflate it. Tier-A's
-"min ratio 1.0000" at $n{=}4$ needs re-checking with degenerate budgets excluded;
-$n{=}6$'s 0.9964 is mid-budget and unaffected, as is the 4-var stress γ.</p>
-</div>
+<h3>Open weaknesses</h3>
 
 <ul>
-<li><strong>Docstrings assert the opposite of the project's own result.</strong> <code>probe.py:10</code>, <code>run_probe.py:4</code> and <code>policy.py:7-8</code> all say the R1 break should appear as $n$ <em>shrinks</em>. It rises with $n$, and the 2026-07-15 LOG entry says so explicitly. Stale pre-Tier-A framing.</li>
-<li><strong><code>alpha</code> is a fake knob.</strong> <code>ci_tests.py:90-93</code> accepts it, then raises <code>NotImplementedError</code> for anything but 0.05 — contradicting its own docstring.</li>
-<li><strong><code>reservoir.py</code> still describes the 3-variable case.</strong> Its module docstring and <code>NVARS = 3</code> predate the generalization in <code>dags.py</code>, which builds 16-cell structures through the same dataclass.</li>
-<li><strong>Tier-A targets are hand-asserted.</strong> <code>structures.py:65-68</code> writes target labels by hand while <code>dags.py:84</code> derives them from <code>ci_signature</code>. No test checks the hand-written labels against the population signature, so the Markov-equivalence claim in <code>structures.py:1-6</code> is asserted rather than verified.</li>
-</ul>
-
-<h3>Dead or unused</h3>
-
-<ul>
-<li><code>reservoir.py:20</code> <code>VAR_BIT</code> — referenced nowhere.</li>
-<li><code>ci_tests.py:41</code> <code>default_test_menu(max_cond=...)</code> — never passed by any caller.</li>
-<li><code>ci_tests.py:21</code> <code>CHI2_CRIT_05[8]</code> — needs $|Z|=3$, unreachable with the 3- and 4-var menus.</li>
-<li><code>policy.py:35</code> <code>optimal_value(memo=...)</code> — public but always defaulted, so <code>approximation_sweep</code> rebuilds the entire DP from scratch for every budget.</li>
-<li><code>probe.py:76-78</code> — computes an <code>eig</code> dict that the very next line discards at every leaf of the walk.</li>
-<li><code>reservoir.py:62</code> <code>multinomial_logpmf</code> — used only as a test oracle, not on any library path.</li>
+<li><strong>Tier-A targets are hand-asserted.</strong> <code>structures.py</code> writes target labels by hand while <code>dags.py:58</code> derives them from <code>ci_signature</code>. No test checks the hand-written labels against the population signature, so the Markov-equivalence claim there is asserted rather than verified.</li>
+<li><strong>Still dead or unreachable:</strong> <code>ci_tests.py:41</code> <code>default_test_menu(max_cond=...)</code> is never passed by any caller; <code>CHI2_CRIT_05[8]</code> needs $|Z|=3$ and is unreachable with the 3- and 4-var menus; <code>policy.py:35</code> <code>optimal_value(memo=...)</code> is public but always defaulted, so <code>approximation_sweep</code> rebuilds the entire DP for every budget; <code>reservoir.py:67</code> <code>multinomial_logpmf</code> is used only as a test oracle.</li>
 </ul>
 
 <h2>Reproducibility gap</h2>
 
 <p>No number is asserted or archived anywhere. <code>tests/test_probe.py</code> checks
-well-formedness only ($0 \le \text{ratio} \le 1$), and <code>tests/test_policy.py:5-7</code>
-explicitly declines to assert the $(1-1/e)$ bound. Nothing is persisted — the scripts
-print to stdout and there is no <code>results/</code> directory. Every load-bearing
-number in <code>../LOG.md</code> survives as prose alone. All four were re-run and
-reproduced exactly on 2026-08-20; that check is manual and will not repeat itself.</p>
+well-formedness only ($0 \le \text{ratio} \le 1$), and <code>tests/test_policy.py</code>
+explicitly declines to assert the $(1-1/e)$ bound. Nothing is persisted — the scripts print
+to stdout and there is no <code>results/</code> directory. Every load-bearing number in
+<code>../LOG.md</code> survives as prose alone. All were re-run and reproduced exactly on
+2026-08-20, but that check is manual and will not repeat itself.</p>
 
 </body>
 </html>

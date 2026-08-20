@@ -17,7 +17,7 @@ built to decide whether the depletion constraint preserves adaptive submodularit
 It does not — see `PLAN.md` for what that changed about the theory target.
 
 ## Overview
-<!-- research-map:begin (generated from cc94df3, 2026-08-20) -->
+<!-- research-map:begin (generated from 6486c0e, 2026-08-20) -->
 A structure θ (a DAG over 3 or 4 binary variables) generates a reservoir D — a
 contingency table drawn Multinomial(n, p_θ). Every possible table is enumerated by
 stars-and-bars, so the joint P(θ, D) is a dense matrix and nothing is ever sampled.
@@ -30,8 +30,11 @@ belief tree, myopic greedy and an exact memoized DP optimum, and the probe repor
 greedy/OPT at each budget alongside a brute-force count of pointwise
 adaptive-submodularity violations. Headline: adaptive submodularity is **false**
 (violation rate 5% at n=4, rising to 42% at n=12–14), yet greedy still retains
-γ ≈ 0.95 of the optimum on rich instances — far above the 1−1/e worst case. There
-is no learning, no optimizer, and no I/O; the scripts print to stdout.
+γ ≈ 0.95 of the optimum on rich instances — far above the 1−1/e worst case. OPT
+saturates at the extractable information for a given n (0.0844 at n=4, 0.1229 at n=6)
+rather than decaying once the menu is exhausted, so that plateau height is the closest
+thing the probe has to a measured ceiling. There is no learning, no optimizer, and no
+I/O; the scripts print to stdout.
 
 ```mermaid
 graph LR
@@ -48,14 +51,14 @@ graph LR
 
 | Concept | Code |
 |---|---|
-| Generative model θ → D | `reservoir.py:23` `Structure`, `:47` `enumerate_tables`, `:80` `table_logpmfs` |
+| Generative model θ → D | `reservoir.py:29` `Structure`, `:52` `enumerate_tables`, `:85` `table_logpmfs` |
 | Exact posterior / belief state | `belief.py:22` `Model`, `:75` `initial_joint`, `:103` `condition`, `:81` `target_posterior` |
-| CI outcome as a functional of D | `ci_tests.py:24` `CITest`, `:72` `g2_statistic`, `:90` `ci_outcome` |
+| CI outcome as a functional of D | `ci_tests.py:25` `CITest`, `:72` `g2_statistic`, `:90` `ci_outcome` |
 | Expected information gain | `belief.py:118` `expected_info_gain` (bits), `:90` `entropy_bits` |
-| Greedy planner | `policy.py:63` `greedy_value` |
-| Exact optimum (DP over the menu) | `policy.py:30` `optimal_value`, support-keyed memo at `:43` |
-| Adaptive-submodularity violations | `probe.py:57` `submodularity_violations`, excess at `:88` |
-| greedy/OPT ratio (γ) | `probe.py:30` `RatioRow`, `:41` `approximation_sweep` |
+| Greedy planner | `policy.py:68` `greedy_value` |
+| Exact optimum (DP over the menu) | `policy.py:35` `optimal_value`, support-keyed memo at `:48` |
+| Adaptive-submodularity violations | `probe.py:83` `submodularity_violations`, excess at `:114` |
+| greedy/OPT ratio (γ) | `probe.py:39` `RatioRow`, `:60` `min_informative_ratio`, `:67` `approximation_sweep` |
 | Structure enumeration + targets | 4-var `dags.py:63` `default_dags_4v`, `:58` `ci_signature`; 3-var `structures.py:62` `default_structures` |
 <!-- research-map:end -->
 
