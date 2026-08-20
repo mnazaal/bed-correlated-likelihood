@@ -1,9 +1,10 @@
 # bed-correlated-likelihood: BED over a shared, depletable information source
 
 <!-- session-handoff:begin (2026-08-20) -->
-**Branch.** `claude/fix-stale-docstrings` off `main`, one commit (`fa0c3a6`), unmerged, no
-remote. `main` already carries the six docs commits (`9b970d1..f89bc50`) from earlier this
-session. Merge with `git checkout main && git merge --ff-only claude/fix-stale-docstrings`.
+**Branch.** `claude/fix-stale-docstrings` off `main`, three commits (`fa0c3a6` code fixes,
+`6486c0e` docs/handoff, `47305bc` regenerated map), unmerged, no remote. `main` already
+carries the six docs commits (`9b970d1..f89bc50`) from earlier this session. Merge with
+`git checkout main && git merge --ff-only claude/fix-stale-docstrings`.
 Repo has a pre-commit hook requiring `claude/*` branches — committing from `main` is
 rejected, so branch before staging.
 
