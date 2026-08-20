@@ -97,8 +97,8 @@ PPI-for-eval tree and the DP-BAI / Blind-Targeting citers.
 
 ## Required experiments
 
-- Re-check Tier-A's n=4 "min ratio 1.0000" with degenerate budgets excluded (see
-  weaknesses).
+- ~~Re-check Tier-A's n=4 "min ratio 1.0000" with degenerate budgets excluded.~~ Done
+  2026-08-20: no budget is degenerate, the figure stands.
 - Extend past budget 4 — exact-OPT DP times out at budget 5+; needs branch-and-bound
   or pruning.
 
@@ -108,11 +108,11 @@ None yet. The two obvious artifacts are γ-vs-n and γ-vs-Σ-mass.
 
 ## Known weaknesses
 
-- **A measurement bug touches the headline.** `probe.py:36-38` (duplicated at
-  `run_gap_vs_n.py:31`) returns `ratio = 1.0` when `optimum ≤ 1e-12`, so budgets past
-  the point where the menu still carries information score as perfect. Because the
-  headline is a *minimum* over budgets, this can only inflate it. Tier-A's n=4 figure
-  is suspect; n=6's 0.9964 is mid-budget and unaffected, as is the 4-var γ.
+- ~~A measurement bug touches the headline.~~ **Raised and cleared 2026-08-20.** The
+  `ratio = 1.0` floor on degenerate budgets could only inflate a minimum, but zero
+  budgets are degenerate at n=4 or n=6 — OPT saturates at the extractable-information
+  ceiling rather than decaying to 0, so the floor never fired and no reported number
+  was affected. Code now excludes such budgets explicitly.
 - **No number is asserted anywhere.** `tests/test_probe.py` checks well-formedness
   only, and `tests/test_policy.py:5-7` explicitly declines to assert the (1−1/e)
   bound. Nothing is persisted — the scripts print to stdout and there is no
@@ -122,5 +122,7 @@ None yet. The two obvious artifacts are γ-vs-n and γ-vs-Σ-mass.
 
 ## Status
 
-**SUPPORTED, with one measurement caveat to clear.** Direction and magnitude
-reproduce exactly; the Tier-A minimum needs re-checking before it ships.
+**SUPPORTED.** Direction and magnitude reproduce exactly, and the one measurement
+caveat was raised and cleared on 2026-08-20. The remaining gap is coverage, not
+correctness: no number is asserted in a test, and nothing past budget 4 has been
+computed.

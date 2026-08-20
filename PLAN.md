@@ -1,59 +1,78 @@
 # bed-correlated-likelihood: BED over a shared, depletable information source
 
 <!-- session-handoff:begin (2026-08-20) -->
-**Branch.** `claude/docs-standard-alignment` off `main`, unmerged, no remote.
-Realigns the standing docs and `notes/` to `context-project-docs`: notes renamed to
-the prefixed vocabulary, PLAN corrected against a fresh code map, this block,
-`notes/claims.md`, and a `research-map`-generated `README.md` + `notes/main.html`.
-No code was touched. Merging to `main` is the user's call.
+**Branch.** `claude/fix-stale-docstrings` off `main`, one commit (`fa0c3a6`), unmerged, no
+remote. `main` already carries the six docs commits (`9b970d1..f89bc50`) from earlier this
+session. Merge with `git checkout main && git merge --ff-only claude/fix-stale-docstrings`.
+Repo has a pre-commit hook requiring `claude/*` branches — committing from `main` is
+rejected, so branch before staging.
 
-**Where the research stands.** R1 is re-scoped, not closed. Exact adaptive
-submodularity is FALSE and greedy is measurably trapped (γ≈0.95), so the viability
-gate is now a submodularity-ratio / bounded-synergy bound (Das–Kempe) — which exists
-neither in code nor on paper. Read "Load-bearing open risk" below.
+**UNCOMMITTED WORK IN ANOTHER REPO — do this first.** `~/projects/bed-d-sep` has the whole
+manuscript boundary cleanup applied but NOT committed: 17 modified files, plus an untracked
+`manuscript/.gitignore` that needs an explicit `git add` or it will be missed. Verified
+working (`make paper` produced a 74 KB `build/main.pdf`, zero LaTeX errors). If that tree is
+discarded, the entire manuscript cleanup is lost. Commit it, then `make overleaf-pull` and
+`make overleaf-push`, then confirm with `git ls-tree overleaf/main` that only manuscript
+contents crossed.
 
-**Distrust these until fixed** (found 2026-08-20 by a full code map; all code-side
-and all still open — the three PLAN-side corrections from the same map are already
-applied, to the setting's scope, decision 3's status, and the tightness sub-question):
-- `probe.py:36-38` scores degenerate budgets as ratio 1.0 — see the measurement
-  caveat under the open risk. Affects Tier-A's n=4 minimum only.
-- `probe.py:10`, `run_probe.py:4`, `policy.py:7-8` docstrings still assert the R1
-  break appears as n SHRINKS. It rises with n, and the 2026-07-15 LOG entry says so
-  explicitly. Stale pre-Tier-A framing left in the code.
-- `ci_tests.py:90` accepts an `alpha` argument, then raises `NotImplementedError` for
-  anything but 0.05 — contradicting its own docstring.
-- `reservoir.py`'s module docstring and `NVARS = 3` still describe the 3-variable
-  case that `dags.py` generalized past.
+**Where the research stands.** R1 is re-scoped, not closed. Exact adaptive submodularity is
+FALSE and greedy is measurably trapped (γ≈0.95), so the viability gate is now a
+submodularity-ratio / bounded-synergy bound (Das–Kempe) — which exists neither in code nor
+on paper. Read "Load-bearing open risk" below.
+
+**Corrections from the 2026-08-20 code map — all now closed.** The four code-side items
+(ratio floor, three stale docstring sets, the `alpha` docstring, `reservoir.py`'s 3-variable
+framing) are fixed in `fa0c3a6`. The three PLAN-side ones (setting scope, decision 3 status,
+tightness blocked) were applied earlier. The ratio floor turned out to be **latent** — no
+number was affected; see the 2026-08-20 LOG entry. Nothing on that list is still open.
+
+**Still genuinely open** (in the plan body, not defects): nothing computes the ceiling
+I(θ;D); decision 3's reservoir summary is decided but unbuilt; no test asserts any
+load-bearing number, and nothing is persisted to disk.
 
 **Env quirks.**
 - Exact-OPT DP is affordable only to budget 4 (~15 s at n=4; ~65 s at n=6 budget 3);
-  budget 5+ times out. `run_stress.py` DEFAULTS to `max_budget=5`, so the bare
-  invocation is the one that hangs.
-- `run_gap_vs_n.py` argv is `[budget] [n ...]`, positional and unguarded — passing
-  bare n values silently runs a budget sweep instead.
-- pytest collects any module-level `test_`-prefixed name imported into a test file;
-  keep library functions off that prefix.
+  budget 5+ times out. `run_stress.py` DEFAULTS to `max_budget=5`, so the bare invocation
+  is the one that hangs.
+- `run_gap_vs_n.py` argv is `[budget] [n ...]`, positional and unguarded — passing bare n
+  values silently runs a budget sweep instead.
+- pytest collects any module-level `test_`-prefixed name imported into a test file; keep
+  library functions off that prefix.
 - `pytest` is not on PATH — use `.venv/bin/pytest`.
-- This harness blocks Bash on `~/projects/bed-d-sep` paths and on any command
-  matching `**/*.tex`; use Read/Write/Edit, or hand the user a shell command to run.
-- asta-mcp `get_citations` on high-cite papers returns huge payloads; query the saved
-  file with jq rather than inlining it.
-- `.gitignore` covers `__pycache__/`, `.venv/` and the pytest/ruff caches, so an
-  untracked entry in `git status` is real and worth reading.
+- This harness blocks Bash on `~/projects/bed-d-sep` paths and on any command matching
+  `**/*.tex`, and that repo is read-only to the agent — hand the user a script under
+  `~/.cache/` instead of editing directly.
+- asta-mcp `get_citations` on high-cite papers returns huge payloads; query the saved file
+  with jq rather than inlining it.
+- `.gitignore` covers `__pycache__/`, `.venv/` and the pytest/ruff caches, so an untracked
+  entry in `git status` is real and worth reading.
 
 **Entry point.** Read "Load-bearing open risk" below, then pick one:
-(a) attempt the submodularity-ratio / bounded-synergy bound with γ read off the
-correlation structure — the real viability question; or
+(a) attempt the submodularity-ratio / bounded-synergy bound with γ read off the correlation
+structure — the real viability question, and the gate the paper turns on;
 (b) Tier B — sweep the greedy gap against off-diagonal induced-Σ mass to tie γ to
-meta-dependence directly. The harness is `experiments/run_gap_vs_n.py`, but **the
-Σ-mass knob does not exist**: `dags.py:24` `build_joint(..., w=1.6)` is the nearest
-seam and no script exposes `w`, so it needs plumbing before this can run.
+meta-dependence. Harness is `experiments/run_gap_vs_n.py`, but **the Σ-mass knob does not
+exist**: `dags.py:24` `build_joint(..., w=1.6)` is the nearest seam and no script exposes
+`w`, so it needs plumbing first;
+(c) NEW, cheapest — instrument the ceiling from the OPT plateau. OPT saturates at the
+extractable information for that n (0.0844 at n=4, 0.1229 at n=6, flat from budget 3), which
+is a measured ceiling quantity already sitting in output that is currently thrown away. This
+is the first concrete route into the tightness sub-question, which PLAN lists as blocked.
 
-**Exit criteria** (both re-run and passing 2026-08-20):
-- `.venv/bin/pytest -q` → `27 passed`
+**Exit criteria** (all re-run and passing 2026-08-20, post-fix):
+- `.venv/bin/pytest -q` → `27 passed`; `.venv/bin/ruff check .` and `.venv/bin/ty check` clean
 - `uv run python experiments/run_gap_vs_n.py 3 4` → `opt=0.2174 greedy=0.2090 ratio=0.9615`
+- `uv run python experiments/run_probe.py 4 6` → 44/849 and 283/1500 violations, min ratio
+  0.9964 at n=6 budget 3, no degenerate budgets reported
 
-**Scratchpad.** Nothing to promote; this session's output is the committed docs.
+**Deviations from the agreed plan** (agent-decided, both stated at the time): the docs work
+was reordered so PLAN corrections preceded the handoff and the map was generated last; and
+the "(noisy) functional" wording was NOT softened as originally proposed, because the
+noiseless-given-D probe is a deliberate special case and softening would have narrowed the
+theory to match a toy.
+
+**Scratchpad.** Nothing to promote. Temporary scripts written for the user were deleted
+after use; this session's output is entirely committed except the bed-d-sep tree noted above.
 <!-- session-handoff:end -->
 
 Methods/theory paper. General Bayesian experimental design where every
@@ -167,13 +186,18 @@ already owned → scoop threat), the MI chain rule under a fixed sufficient stat
   max-information bound; depletion is currently observable only indirectly, as
   EIG→0. This sub-question cannot be answered until the ceiling is instrumented.
 
-**Measurement caveat on the reported ratios (found 2026-08-20 — check before any
-number ships).** `probe.py:36-38` (duplicated at `run_gap_vs_n.py:31`) returns
-`ratio = 1.0` whenever `optimum ≤ 1e-12`, so a budget past the point where the menu
-still carries information scores as *perfect*. Because the headline is a **minimum**
-over budgets, this can only inflate it. Tier-A's "min ratio 1.0000" at n=4 must be
-re-checked with degenerate budgets excluded. The n=6 figure (0.9964 at budget 3) is
-mid-budget and unaffected, as is the 4-var stress-test γ.
+**Measurement caveat — RAISED AND CLEARED 2026-08-20.** `probe.py` scored any budget with
+`optimum ≤ 1e-12` as `ratio = 1.0`, which could only inflate a minimum-over-budgets
+headline. Re-run with degenerate budgets excluded: **zero budgets are degenerate at n=4 or
+n=6**, so no reported number was affected — Tier-A's "min ratio 1.0000" at n=4 is real, not
+an artifact. The floor never fired because OPT *saturates* at the extractable-information
+ceiling (0.0844 at n=4, 0.1229 at n=6) once the menu is exhausted, rather than decaying
+toward 0. The code now returns NaN and excludes such budgets explicitly, closing the
+failure mode for richer instances where OPT could start near zero.
+
+_That saturation is itself the depletion signal_ — the plateau height IS the extractable
+information at that n, which is the closest thing the probe currently has to a measured
+ceiling. Worth considering as the cheap instrument for the tightness sub-question above.
 
 _Tier-A result (2026-07-15, see LOG + `experiments/run_probe.py`):_ adaptive
 submodularity of the raw info-gain objective is **FALSE** under the shared reservoir

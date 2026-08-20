@@ -2,6 +2,33 @@
 
 Prepend-only, newest first.
 
+## 2026-08-20 (session 3) — ratio-floor caveat raised and CLEARED; no number affected
+
+**Verdict:** the suspected measurement bug was real but **latent**. `RatioRow.ratio` scored
+any budget with `optimum ≤ 1e-12` as a perfect 1.0, which could only inflate a
+minimum-over-budgets headline — but **zero budgets are degenerate** at n=4 or n=6, so the
+floor never fired and no reported number was affected.
+
+**Why it cannot fire here:** OPT *saturates* at the extractable-information ceiling rather
+than decaying toward 0 once the menu is exhausted — 0.0844 (n=4) and 0.1229 (n=6), flat
+from budget 3 onward. Tier-A's "min ratio 1.0000" at n=4 is genuine, not an artifact.
+
+**Reproduced 2026-08-20 — every figure an exact match to the 2026-07-15 entries below:**
+- `run_probe.py 4 6`: n=4 → 44/849 = 5.2% violations, min ratio 1.0000, max_excess
+  1.516e-01; n=6 → 283/1500 = 18.9%, min ratio 0.9964 at budget 3, max_excess 1.583e-01.
+- `run_gap_vs_n.py 3 4`: `opt=0.2174 greedy=0.2090 ratio=0.9615`.
+- 27 tests pass; ruff and ty clean.
+
+**Follow-on worth taking:** the OPT plateau height *is* a measured extractable-information
+quantity at that n — the cheapest instrument the probe has for the tightness sub-question,
+which PLAN lists as blocked for want of any ceiling computation. Not yet pursued.
+
+**Also this session (docs, no results):** standing docs and `notes/` realigned to
+`context-project-docs` — README with a generated `research-map` block, `notes/main.html`,
+`notes/claims.md`, prefixed note filenames, handoff moved out of this log into PLAN. Code
+docstrings that still asserted the pre-Tier-A hypothesis ("the break appears as n shrinks")
+corrected. Commits 9b970d1..fa0c3a6.
+
 ## 2026-07-15 (session 2) — epiplexity evaluated: not the objective, kept as a third axis
 
 Considered epiplexity (Finzi–Qiu–Jiang–Izmailov–Kolter–Wilson, arXiv:2601.03220, 2026 —
