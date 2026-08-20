@@ -38,7 +38,8 @@ applied, to the setting's scope, decision 3's status, and the tightness sub-ques
   matching `**/*.tex`; use Read/Write/Edit, or hand the user a shell command to run.
 - asta-mcp `get_citations` on high-cite papers returns huge payloads; query the saved
   file with jq rather than inlining it.
-- No `.gitignore` in this repo, so `__pycache__/` is permanent untracked noise.
+- `.gitignore` covers `__pycache__/`, `.venv/` and the pytest/ruff caches, so an
+  untracked entry in `git status` is real and worth reading.
 
 **Entry point.** Read "Load-bearing open risk" below, then pick one:
 (a) attempt the submodularity-ratio / bounded-synergy bound with γ read off the
