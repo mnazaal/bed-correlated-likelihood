@@ -25,6 +25,14 @@ SAME D. Both departures from standard BED emerge from conditioning on D:
   finite information ceiling. Standard BED assumes fresh i.i.d. draws (no
   depletion); this is the departure.
 
+_Probe scope (stated 2026-08-20):_ the setting above is the general one; the R1
+probe deliberately instantiates its **noiseless-given-D special case**. A query is
+a hard χ² threshold on the shared contingency table (`ci_tests.py:90`) and
+conditioning is exact masking (`belief.py:104`), so given D there is zero query
+noise and **100% of the measured correlation is shared-D correlation**. That is the
+point — added query noise would only dilute the mechanism under test. Keep the
+"(noisy)" generality in the paper's setting; the probe is the clean instance.
+
 ## Interview decisions (2026-07-14)
 
 1. **Inference target: discrete identification everywhere** — pick the best
@@ -35,7 +43,10 @@ SAME D. Both departures from standard BED emerge from conditioning on D:
    an efficient utility (EIG/VoI) estimator.
 3. **Source-posterior surrogate: low-dim reservoir summary first**; keep a clean
    seam to pivot to **induced-Σ marginalization** (bed-d-sep's route) if it
-   dead-ends.
+   dead-ends. _Status (2026-08-20): DECIDED, NOT IMPLEMENTED._ Neither branch
+   exists in code — `belief.py:75` carries the full exact joint, which the toy can
+   afford, and there is no surrogate seam. Expected at this stage, but the decision
+   must not be read as built.
 4. **Planner: adaptive-submodular surrogate first**; amortization deferred /
    possibly its own project.
 5. **Novelty seam:** primary = the integrated object (correlation + finite
@@ -56,6 +67,10 @@ Full encirclement map + citations: notes/lit-novelty-gate.html. Verdict:
   shared-source planner with a provable guarantee under a finite information
   ceiling"** — because "best-model ID under budget" (PPI-for-eval) and
   "correlated-belief VoI" (Frazier 2009) are both taken.
+- **Do NOT broaden to "BED under any non-factorizing likelihood"** — that setting is
+  crowded (Iqbal non-exchangeable; ECED). The reservoir/ceiling framing is the
+  sharper and defensible one. (Gate dead end, 2026-07-14; relocated here from the
+  session-1 LOG handoff so it survives that entry's removal.)
 - **Frequentist dual = adaptive data analysis (ADA)** (verified 2026-07-19,
   `notes/lit-ada-frequentist-dual.html`): ADA is the distribution-free treatment of
   axis-1 depletion — one sample answers only ~linear adaptive queries naively,
@@ -92,6 +107,17 @@ already owned → scoop threat), the MI chain rule under a fixed sufficient stat
 - **Tightness sub-question:** is the additive max-information bound tight enough to
   be the ceiling the planner plans against, or only a loose envelope (forcing the
   sample-specific chain-rule ceiling, which is harder to certify)?
+  _Blocked (2026-08-20): no code hook._ Nothing computes I(θ;D) or any
+  max-information bound; depletion is currently observable only indirectly, as
+  EIG→0. This sub-question cannot be answered until the ceiling is instrumented.
+
+**Measurement caveat on the reported ratios (found 2026-08-20 — check before any
+number ships).** `probe.py:36-38` (duplicated at `run_gap_vs_n.py:31`) returns
+`ratio = 1.0` whenever `optimum ≤ 1e-12`, so a budget past the point where the menu
+still carries information scores as *perfect*. Because the headline is a **minimum**
+over budgets, this can only inflate it. Tier-A's "min ratio 1.0000" at n=4 must be
+re-checked with degenerate budgets excluded. The n=6 figure (0.9964 at budget 3) is
+mid-budget and unaffected, as is the 4-var stress-test γ.
 
 _Tier-A result (2026-07-15, see LOG + `experiments/run_probe.py`):_ adaptive
 submodularity of the raw info-gain objective is **FALSE** under the shared reservoir
